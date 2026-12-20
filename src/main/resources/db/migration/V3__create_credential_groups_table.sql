@@ -1,5 +1,5 @@
 CREATE TABLE "credential_groups" (
-  "id" uuid PRIMARY KEY DEFAULT (uuidv7()),
+  "id" uuid PRIMARY KEY,
   "name" varchar(50) NOT NULL,
   "app_user_id" uuid NOT NULL,
   "creation_date" timestamptz NOT NULL DEFAULT (now()),

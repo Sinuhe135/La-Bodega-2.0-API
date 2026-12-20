@@ -1,5 +1,5 @@
 CREATE TABLE "credential_emails" (
-  "id" uuid PRIMARY KEY DEFAULT (uuidv7()),
+  "id" uuid PRIMARY KEY,
   "email" varchar(500),
   "app_user_id" uuid NOT NULL,
   "creation_date" timestamptz NOT NULL DEFAULT (now()),

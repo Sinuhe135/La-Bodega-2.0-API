@@ -1,5 +1,5 @@
 CREATE TABLE "credentials" (
-  "id" uuid PRIMARY KEY DEFAULT (uuidv7()),
+  "id" uuid PRIMARY KEY,
   "name" varchar(50) NOT NULL,
   "username" varchar(500),
   "email_id" uuid,
