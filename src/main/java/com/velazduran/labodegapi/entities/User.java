@@ -6,10 +6,13 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -29,6 +32,14 @@ public class User {
     @Column(name = "creation_date", nullable = false, updatable = false)
     private Instant creationDate;
 
+    @OneToOne(
+        mappedBy = "user", 
+        cascade = CascadeType.ALL, 
+        orphanRemoval = true, 
+        fetch = FetchType.LAZY
+    )
+    private Auth auth;
+
     public User() {
     }
 
@@ -40,12 +51,20 @@ public class User {
         return lastLogin;
     }
 
-    public Instant getCreationDate() {
-        return creationDate;
-    }
-
     public void setLastLogin(Instant lastLogin) {
         this.lastLogin = lastLogin;
     }
 
+    public Instant getCreationDate() {
+        return creationDate;
+    }
+
+    public Auth getAuth() {
+        return auth;
+    }
+
+    public void setAuth(Auth auth) {
+        this.auth = auth;
+        if (auth != null) auth.setUser(this);
+    }
 }
