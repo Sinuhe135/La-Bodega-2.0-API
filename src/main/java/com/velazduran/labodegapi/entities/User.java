@@ -6,13 +6,10 @@ import java.util.UUID;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UuidGenerator;
 
-import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.Id;
-import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 
 @Entity
@@ -32,13 +29,16 @@ public class User {
     @Column(name = "creation_date", nullable = false, updatable = false)
     private Instant creationDate;
 
-    @OneToOne(
-        mappedBy = "user", 
-        cascade = CascadeType.ALL, 
-        orphanRemoval = true, 
-        fetch = FetchType.LAZY
-    )
-    private Auth auth;
+    // @OneToOne(
+    //     mappedBy = "user", 
+    //     cascade = CascadeType.ALL, 
+    //     orphanRemoval = true, 
+    //     fetch = FetchType.LAZY
+    // )
+    // private Auth auth;
+    // Commented for simplicity
+    // Uncomment for parent to child lookup, and cascade operations in memory
+    // We could save just a user with the auth property and both will save
 
     public User() {
     }
@@ -59,12 +59,12 @@ public class User {
         return creationDate;
     }
 
-    public Auth getAuth() {
-        return auth;
-    }
+    // public Auth getAuth() {
+    //     return auth;
+    // }
 
-    public void setAuth(Auth auth) {
-        this.auth = auth;
-        if (auth != null) auth.setUser(this);
-    }
+    // public void setAuth(Auth auth) {
+    //     this.auth = auth;
+    //     if (auth != null) auth.setUser(this);
+    // }
 }

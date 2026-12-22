@@ -18,10 +18,10 @@ public class Auth {
     @Id
     private UUID id;
 
-    @Column(name = "username", nullable = false, unique = true, length = 20)
+    @Column(name = "username", nullable = false)
     private String username;
 
-    @Column(name = "key_hash", nullable = false, length = 60)
+    @Column(name = "key_hash", nullable = false)
     private String keyHash;
 
     @OneToOne(fetch = FetchType.LAZY)

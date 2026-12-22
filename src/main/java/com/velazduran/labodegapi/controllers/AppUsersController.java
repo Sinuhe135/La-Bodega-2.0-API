@@ -27,21 +27,23 @@ public class AppUsersController {
     @PostMapping("/users")
     public String createUser() {
         User user = new User();
+        userRepository.save(user);
 
         Auth auth = new Auth();
         auth.setUsername("newuser" + ThreadLocalRandom.current().nextInt(1, 1001));
         auth.setKeyHash("hashedpassword");
-
-        user.setAuth(auth);
-
-        userRepository.save(user);
+        auth.setUser(user);
+        
+        authRepository.save(auth);
+        //make transaction
+        //study entity states
 
         String userConcatenatedValues = 
         "User ID: " + user.getId()
         + ", Last login: " + user.getLastLogin()
-        + ", Auth ID: " + user.getAuth().getId()
-        + ", Username: " + user.getAuth().getUsername()
-        + ", Key hash: " + user.getAuth().getKeyHash()
+        + ", Auth ID: " + auth.getId()
+        + ", Username: " + auth.getUsername()
+        + ", Key hash: " + auth.getKeyHash()
         ;
 
         return userConcatenatedValues;
@@ -60,8 +62,7 @@ public class AppUsersController {
                 // + ", Username: " + user.getAuth().getUsername()
                 // + ", Key hash: " + user.getAuth().getKeyHash()
                 ; 
-                //makes n+1 even with lazy loading
-                //remove lazy loading from parent and make a custom fetch method to join user and auth to avoid n+1 problem
+                //make custom fetch to get every auth for each user
             userConcatenatedValues.add(concatenatedValue);
         }
         return userConcatenatedValues;
