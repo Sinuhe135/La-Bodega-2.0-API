@@ -32,7 +32,8 @@ public class AppUsersController {
         Auth auth = new Auth();
         auth.setUsername("newuser" + ThreadLocalRandom.current().nextInt(1, 1001));
         auth.setKeyHash("hashedpassword");
-        auth.setUser(user);
+
+        user.setAuth(auth);
         
         authRepository.save(auth);
         //make transaction
@@ -41,6 +42,7 @@ public class AppUsersController {
         String userConcatenatedValues = 
         "User ID: " + user.getId()
         + ", Last login: " + user.getLastLogin()
+        + ", Auth ID from user: " + user.getAuth().getId()
         + ", Auth ID: " + auth.getId()
         + ", Username: " + auth.getUsername()
         + ", Key hash: " + auth.getKeyHash()
@@ -52,17 +54,16 @@ public class AppUsersController {
     @GetMapping("/users")
     public List<String> getAllUsers() {
 
-        List<User> users = userRepository.findAll();
+        List<User> users = userRepository.findAllWithAuth();
         List<String> userConcatenatedValues = new ArrayList<>();
         for (User user : users) {
             String concatenatedValue = 
                 "User ID: " + user.getId()
                 + ", Last login: " + user.getLastLogin()
-                // + ", Auth ID: " + user.getAuth().getId()
-                // + ", Username: " + user.getAuth().getUsername()
-                // + ", Key hash: " + user.getAuth().getKeyHash()
+                + ", Auth ID: " + user.getAuth().getId()
+                + ", Username: " + user.getAuth().getUsername()
+                + ", Key hash: " + user.getAuth().getKeyHash()
                 ; 
-                //make custom fetch to get every auth for each user
             userConcatenatedValues.add(concatenatedValue);
         }
         return userConcatenatedValues;
