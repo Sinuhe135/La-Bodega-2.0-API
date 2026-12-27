@@ -7,6 +7,7 @@ import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
@@ -36,15 +37,10 @@ public class AppUsersController {
         userRepository.save(user);
 
         Auth auth = new Auth();
-        auth.setUsername("newuser" + ThreadLocalRandom.current().nextInt(1, 1001)); //check if this is catching the repeated username
+        auth.setUsername("newuser" + ThreadLocalRandom.current().nextInt(1, 1001));
         auth.setKeyHash("hashedpassword");
 
         user.setAuth(auth);
-
-        if (true)
-        {
-            throw new RuntimeException("Simulated exception to test transaction rollback");
-        }
         
         authRepository.save(auth);
 
@@ -72,9 +68,8 @@ public class AppUsersController {
         return userConcatenatedValues;
     }
 
-    // make put users that updates the last login
     @PutMapping("/users/{id}")
-    @Transactional //check if keep transaction or use save
+    @Transactional
     public String updateUser(@PathVariable UUID id)
     {
         User user = userRepository.findById(id).orElse(null);
@@ -89,7 +84,20 @@ public class AppUsersController {
         return userConcatenatedValues;
     }
 
-    // make delete users that deletes the user and the auth
+    @DeleteMapping("/users/{id}")
+    @Transactional
+    public String deleteUser(@PathVariable UUID id)
+    {
+        User user = userRepository.findById(id).orElse(null);
+        if(user == null)
+        {
+            return "User not found";
+        }
+
+        userRepository.delete(user);
+
+        return "Deleted "+ user.getId();
+    }
 
     @GetMapping("/auths")
     public List<String> getAllAuths() {
@@ -106,7 +114,7 @@ public class AppUsersController {
         return authConcatenatedValues;
     }
 
-    String getUserConcatenatedValues(User user) {
+    private String getUserConcatenatedValues(User user) {
         String concatenatedValue = 
             "User ID: " + user.getId()
             + ", Last login: " + user.getLastLogin();
