@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -25,6 +26,7 @@ public class AppUsersController {
     }
 
     @PostMapping("/users")
+    @Transactional
     public String createUser() {
         User user = new User();
         userRepository.save(user);
@@ -34,10 +36,13 @@ public class AppUsersController {
         auth.setKeyHash("hashedpassword");
 
         user.setAuth(auth);
+
+        if (true)
+        {
+            throw new RuntimeException("Simulated exception to test transaction rollback");
+        }
         
         authRepository.save(auth);
-        //make transaction
-        //study entity states
 
         String userConcatenatedValues = 
         "User ID: " + user.getId()
@@ -59,15 +64,25 @@ public class AppUsersController {
         for (User user : users) {
             String concatenatedValue = 
                 "User ID: " + user.getId()
-                + ", Last login: " + user.getLastLogin()
-                + ", Auth ID: " + user.getAuth().getId()
-                + ", Username: " + user.getAuth().getUsername()
-                + ", Key hash: " + user.getAuth().getKeyHash()
-                ; 
+                + ", Last login: " + user.getLastLogin();
+
+            if(user.getAuth() != null){
+                concatenatedValue += 
+                    ", Auth ID from user: " + user.getAuth().getId()
+                    + ", Username: " + user.getAuth().getUsername()
+                    + ", Key hash: " + user.getAuth().getKeyHash();
+            }
+            else{
+                concatenatedValue += ", Auth: null";
+            }
             userConcatenatedValues.add(concatenatedValue);
         }
         return userConcatenatedValues;
     }
+
+    // make put users that updates the last login
+
+    // make delete users that deletes the user and the auth
 
     @GetMapping("/auths")
     public List<String> getAllAuths() {
