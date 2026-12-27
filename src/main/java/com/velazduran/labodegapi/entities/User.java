@@ -22,9 +22,8 @@ public class User {
     @UuidGenerator(style = UuidGenerator.Style.VERSION_7)
     private UUID id;
 
-    @CreationTimestamp
     @Column(name = "last_login", nullable = false)
-    private Instant lastLogin;
+    private Instant lastLogin = Instant.now();
 
     @CreationTimestamp
     @Column(name = "creation_date", nullable = false, updatable = false)

@@ -1,11 +1,14 @@
 package com.velazduran.labodegapi.controllers;
 
+import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.velazduran.labodegapi.entities.Auth;
@@ -13,6 +16,7 @@ import com.velazduran.labodegapi.entities.User;
 import com.velazduran.labodegapi.repositories.AuthRepository;
 import com.velazduran.labodegapi.repositories.UserRepository;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 
 @RestController
 public class AppUsersController {
@@ -32,7 +36,7 @@ public class AppUsersController {
         userRepository.save(user);
 
         Auth auth = new Auth();
-        auth.setUsername("newuser" + ThreadLocalRandom.current().nextInt(1, 1001));
+        auth.setUsername("newuser" + ThreadLocalRandom.current().nextInt(1, 1001)); //check if this is catching the repeated username
         auth.setKeyHash("hashedpassword");
 
         user.setAuth(auth);
@@ -62,25 +66,28 @@ public class AppUsersController {
         List<User> users = userRepository.findAllWithAuth();
         List<String> userConcatenatedValues = new ArrayList<>();
         for (User user : users) {
-            String concatenatedValue = 
-                "User ID: " + user.getId()
-                + ", Last login: " + user.getLastLogin();
-
-            if(user.getAuth() != null){
-                concatenatedValue += 
-                    ", Auth ID from user: " + user.getAuth().getId()
-                    + ", Username: " + user.getAuth().getUsername()
-                    + ", Key hash: " + user.getAuth().getKeyHash();
-            }
-            else{
-                concatenatedValue += ", Auth: null";
-            }
+            String concatenatedValue = getUserConcatenatedValues(user);
             userConcatenatedValues.add(concatenatedValue);
         }
         return userConcatenatedValues;
     }
 
     // make put users that updates the last login
+    @PutMapping("/users/{id}")
+    @Transactional //check if keep transaction or use save
+    public String updateUser(@PathVariable UUID id)
+    {
+        User user = userRepository.findById(id).orElse(null);
+        if(user == null)
+        {
+            return "User not found";
+        }
+
+        user.setLastLogin(Instant.now());
+
+        String userConcatenatedValues = getUserConcatenatedValues(user);
+        return userConcatenatedValues;
+    }
 
     // make delete users that deletes the user and the auth
 
@@ -97,5 +104,22 @@ public class AppUsersController {
             authConcatenatedValues.add(concatenatedValue);
         }
         return authConcatenatedValues;
+    }
+
+    String getUserConcatenatedValues(User user) {
+        String concatenatedValue = 
+            "User ID: " + user.getId()
+            + ", Last login: " + user.getLastLogin();
+
+        if(user.getAuth() != null){
+            concatenatedValue += 
+                ", Auth ID from user: " + user.getAuth().getId()
+                + ", Username: " + user.getAuth().getUsername()
+                + ", Key hash: " + user.getAuth().getKeyHash();
+        }
+        else{
+            concatenatedValue += ", Auth: null";
+        }
+        return concatenatedValue;
     }
 }
