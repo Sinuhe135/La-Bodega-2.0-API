@@ -6,12 +6,14 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.velazduran.labodegapi.dtos.UserDto;
 import com.velazduran.labodegapi.entities.Auth;
 import com.velazduran.labodegapi.entities.User;
 import com.velazduran.labodegapi.repositories.AuthRepository;
@@ -57,31 +59,26 @@ public class AppUsersController {
     }
 
     @GetMapping("/users")
-    public List<String> getAllUsers() {
-
+    public List<UserDto> getAllUsers() {
         List<User> users = userRepository.findAllWithAuth();
-        List<String> userConcatenatedValues = new ArrayList<>();
-        for (User user : users) {
-            String concatenatedValue = getUserConcatenatedValues(user);
-            userConcatenatedValues.add(concatenatedValue);
-        }
-        return userConcatenatedValues;
+        List<UserDto> userDtos = users.stream().map(UserDto::fromUser).toList();
+        return userDtos;
     }
 
     @PutMapping("/users/{id}")
     @Transactional
-    public String updateUser(@PathVariable UUID id)
+    public ResponseEntity<String> updateUser(@PathVariable UUID id)
     {
         User user = userRepository.findById(id).orElse(null);
         if(user == null)
         {
-            return "User not found";
+            return ResponseEntity.notFound().build();
         }
 
         user.setLastLogin(Instant.now());
 
         String userConcatenatedValues = getUserConcatenatedValues(user);
-        return userConcatenatedValues;
+        return ResponseEntity.ok(userConcatenatedValues);
     }
 
     @DeleteMapping("/users/{id}")
