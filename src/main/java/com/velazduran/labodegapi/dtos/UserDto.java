@@ -3,9 +3,10 @@ package com.velazduran.labodegapi.dtos;
 import java.time.Instant;
 import java.util.UUID;
 
-import com.velazduran.labodegapi.entities.User;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 
 public class UserDto {
+    @JsonIgnore
     private UUID id;
     private Instant lastLogin;
     private Instant creationDate;
@@ -48,18 +49,5 @@ public class UserDto {
 
     public void setUsername(String username) {
         this.username = username;
-    }
-
-    public static UserDto fromUser(User user) { //change to dedicated mapper
-        if (user == null) {
-            return null;
-        }
-
-        return new UserDto(
-            user.getId(),
-            user.getLastLogin(),
-            user.getCreationDate(),
-            user.getAuth() != null ? user.getAuth().getUsername() : null
-        );
     }
 }

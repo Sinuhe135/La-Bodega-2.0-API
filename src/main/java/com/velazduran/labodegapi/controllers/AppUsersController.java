@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.velazduran.labodegapi.dtos.UserDto;
 import com.velazduran.labodegapi.entities.Auth;
 import com.velazduran.labodegapi.entities.User;
+import com.velazduran.labodegapi.mappers.UserMapper;
 import com.velazduran.labodegapi.repositories.AuthRepository;
 import com.velazduran.labodegapi.repositories.UserRepository;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,7 +35,7 @@ public class AppUsersController {
 
     @PostMapping("/users")
     @Transactional
-    public String createUser() {
+    public ResponseEntity<UserDto> createUser() {
         User user = new User();
         userRepository.save(user);
 
@@ -45,29 +46,21 @@ public class AppUsersController {
         user.setAuth(auth);
         
         authRepository.save(auth);
+        userRepository.flush();
 
-        String userConcatenatedValues = 
-        "User ID: " + user.getId()
-        + ", Last login: " + user.getLastLogin()
-        + ", Auth ID from user: " + user.getAuth().getId()
-        + ", Auth ID: " + auth.getId()
-        + ", Username: " + auth.getUsername()
-        + ", Key hash: " + auth.getKeyHash()
-        ;
-
-        return userConcatenatedValues;
+        return ResponseEntity.ok(UserMapper.toUserDto(user));
     }
 
     @GetMapping("/users")
     public List<UserDto> getAllUsers() {
         List<User> users = userRepository.findAllWithAuth();
-        List<UserDto> userDtos = users.stream().map(UserDto::fromUser).toList();
+        List<UserDto> userDtos = users.stream().map(UserMapper::toUserDto).toList();
         return userDtos;
     }
 
     @PutMapping("/users/{id}")
     @Transactional
-    public ResponseEntity<String> updateUser(@PathVariable UUID id)
+    public ResponseEntity<UserDto> updateUser(@PathVariable UUID id)
     {
         User user = userRepository.findById(id).orElse(null);
         if(user == null)
@@ -77,8 +70,8 @@ public class AppUsersController {
 
         user.setLastLogin(Instant.now());
 
-        String userConcatenatedValues = getUserConcatenatedValues(user);
-        return ResponseEntity.ok(userConcatenatedValues);
+        UserDto userDto = UserMapper.toUserDto(user);
+        return ResponseEntity.ok(userDto);
     }
 
     @DeleteMapping("/users/{id}")
@@ -109,22 +102,5 @@ public class AppUsersController {
             authConcatenatedValues.add(concatenatedValue);
         }
         return authConcatenatedValues;
-    }
-
-    private String getUserConcatenatedValues(User user) {
-        String concatenatedValue = 
-            "User ID: " + user.getId()
-            + ", Last login: " + user.getLastLogin();
-
-        if(user.getAuth() != null){
-            concatenatedValue += 
-                ", Auth ID from user: " + user.getAuth().getId()
-                + ", Username: " + user.getAuth().getUsername()
-                + ", Key hash: " + user.getAuth().getKeyHash();
-        }
-        else{
-            concatenatedValue += ", Auth: null";
-        }
-        return concatenatedValue;
     }
 }
