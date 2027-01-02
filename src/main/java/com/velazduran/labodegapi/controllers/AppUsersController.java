@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 
+import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -21,6 +22,7 @@ import com.velazduran.labodegapi.repositories.AuthRepository;
 import com.velazduran.labodegapi.repositories.UserRepository;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 
 @RestController
 public class AppUsersController {
@@ -52,8 +54,12 @@ public class AppUsersController {
     }
 
     @GetMapping("/users")
-    public List<UserDto> getAllUsers() {
-        List<User> users = userRepository.findAllWithAuth();
+    public List<UserDto> getAllUsers(
+        @RequestParam(required = false, name = "sort") String sort
+    ) {
+        List<User> users = userRepository.findAllWithAuth(
+            sort != null ? Sort.by(sort) : Sort.unsorted()
+        );
         List<UserDto> userDtos = users.stream().map(UserMapper::toUserDto).toList();
         return userDtos;
     }
@@ -90,9 +96,9 @@ public class AppUsersController {
     }
 
     @GetMapping("/auths")
-    public List<String> getAllAuths() {
+    public List<String> getAllAuths(@RequestParam String sort) {
 
-        List<Auth> auths = authRepository.findAll();
+        List<Auth> auths = authRepository.findAll(Sort.by(sort));
         List<String> authConcatenatedValues = new ArrayList<>();
         for (Auth auth : auths) {
             String concatenatedValue = 
